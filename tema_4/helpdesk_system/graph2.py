@@ -4,14 +4,15 @@ from langchain_openai import ChatOpenAI
 from rag_system import VectorRAGSystem
 from config import *
 from langchain_core.prompts import ChatPromptTemplate
-class HelpDeskState(TypeDict):
+from langgraph.graph import StateGraph, END, START
+class HelpDeskState(TypedDict):
     consulta: str
     categoria: str #"automatica o escalada"
     respuesta_rag: Optional[str]
     confianza: float
     fuentes: list[str]
     contexto_rag: Optional[str]
-    require_humano: bool
+    requiere_humano: bool
     respuesta_humano: Optional[str]
     respuesta_final: Optional[str]
     historial:Annotated[list[str],add]
@@ -157,24 +158,45 @@ class HelpDeskGraph:
             return "procesar_humano"
         else:
             return "esperar"
-
-    #Funciones de enrutamiento
-    def decidir_desde_clasificacion(self,state):
-        """Decide hacia donde ir despues de la clasificación con contexto RAG"""
-        categoria = state.get('categoria','escalado')
-        if categoria == 'automatico':
-            return 'respuesta_final'
-        else:
-            return 'escalado'
-    def decidir_desde_humano(self,state):
-        """Decide si continuar o esperar respuesta humana"""
-        respuesta_humano = state.get("respuesta_humano","")
-        if respuesta_humano:
-            return "procesar_humano"
-        else:
-            return "esperar"
     
-    
+    def crear_grafo(self):
+        """Crear el grafo de langraph con los nodos y control de flujo"""
+        graph = StateGraph(HelpDeskState)
+        # Agregar nodos
         
-
+        graph.add_node("rag",self.procesar_rag)
+        graph.add_node('clasificar',self.clasificar_con_contexto)
+        graph.add_node('escalado',self.preparar_escalado)
+        graph.add_node('respuesta_final',self.generar_respuesta_final)
+        graph.add_node('procesar_humano',self.procesar_respuesta_humano)
+    
+        #Definir la estructura del grafo
+        graph.add_edge(START,'rag')
+        graph.add_edge('rag','clasificar')
+        
+        #Edges condicionales del grafo
+        graph.add_conditional_edges(
+            "clasificar",
+            self.decidir_desde_clasificacion,
+            {
+                "respuesta_final":"respuesta_final",
+                "escalado": 'escalado'
+            }
+        )
+        
+        graph.add_conditional_edges(
+            "escalado",
+            self.decidir_desde_humano,
+            {
+                "procesar_humano": "procesar_humano",
+                "esperar": END #Pausar la ejecución del grafo hasta que responda el humano
+            }
+        )
+        
+        graph.add_edge('procesar_humano',END)
+        graph.add_edge('respuesta_final',END)
+        
+        self.graph = graph
+        
+        return graph
         
