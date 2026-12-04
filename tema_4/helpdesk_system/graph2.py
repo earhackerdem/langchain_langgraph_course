@@ -139,7 +139,25 @@ class HelpDeskGraph:
             "respuesta_final": respuesta_final,
             "historial": ["Respuesta final generada automaticamente."]
         }
-            
+    
+    #Funciones de enrutamiento
+    def decidir_desde_clasificacion(self,state):
+        """Decide hacia donde ir despues de la clasificación con contexto RAG""" 
+        categoria = state.get("categoria","escalado")
+        if categoria == "automatico":
+            return "respuesta_final"
+        else:
+            return 'escalado'
+    
+    def decidir_desde_humano(self,state):
+        """Decide si continuar o esperar respuesta humana"""
+        respuesta_humano = state.get("respuesta_humano","")
+        
+        if respuesta_humano:
+            return "procesar_humano"
+        else:
+            return "esperar"
+
         
 
         
