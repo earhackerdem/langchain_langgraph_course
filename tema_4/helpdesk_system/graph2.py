@@ -95,4 +95,51 @@ class HelpDeskGraph:
             return {
                 'categoria': categoria,
                 'historial':[f'Error en la clasificación usando confianza {confianza}']
-            }    
+            }
+            
+    def preparar_escalado(self,state):
+        """Preparar el escalado a un humano"""
+        return {
+            "requiere_humano": True,
+            "historial": ['Escalado a gente humano - esperando intervención']
+        }
+        
+    def procesar_respuesta_humano(self,state):
+        """Procesa la respuesta del humano."""
+        respuesta_humano = state.get('respuesta_humano',"")
+        
+        if respuesta_humano:
+            return {
+                'respuesta_final':respuesta_humano,
+                'historial': ["Agente humano proporciono respuesta"]
+            }
+            
+        return {
+            'historial': ["Esperando respuesta del agente humano"]
+        }
+        
+    def generar_respuesta_final(self,state):
+        """Genera la respuesta final del sistema al ticket final del usuario"""
+        
+        if state.get("respuesta_final"):
+            return {
+                'historial': ['Respuesta final proporcionada por agente humano']
+            }
+        # Si no hay respuesta final: la generamos con IA(usamos la respuesta del sistema RAG)
+        respuesta_rag = state.get('respuesta_rag','')
+        fuentes = state.get('fuentes',[])
+        
+        #Enriquecer respuesta final
+        respuesta_final = respuesta_rag
+        if fuentes:
+            fuentes_texto = ", ".join(fuentes)
+            respuesta_final += f"\n\n Fuentes consultadas {fuentes_texto}"
+        
+        return {
+            "respuesta_final": respuesta_final,
+            "historial": ["Respuesta final generada automaticamente."]
+        }
+            
+        
+
+        
