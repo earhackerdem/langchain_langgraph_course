@@ -66,23 +66,23 @@ class HelpDeskGraph:
             Responde solo con "automatico" o "escalado" y una breve justificación (máximo 20 palabras):"""
         )
     
-            try:
-                response = self.llm.invoke(prompt.format(
+        try:
+            response = self.llm.invoke(prompt.format(
                     consulta =consulta,
                     contexto=contexto_rag,
                     confianza = confianza
                 ))
                 
-                content = response.content.strip().lower()
+            content = response.content.strip().lower()
                 
-                if "automatico" in content or "automático" in content:
-                    categoria = "automatico"
-                elif "escalado" in content:
-                    categoria = 'escalado'
-                else:
-                    categoria = 'automatico' if confianza >= 0.60 else 'escalado'
+            if "automatico" in content or "automático" in content:
+                categoria = "automatico"
+            elif "escalado" in content:
+                categoria = 'escalado'
+            else:
+                categoria = 'automatico' if confianza >= 0.60 else 'escalado'
                 
-                return {
+            return {
                     'categoria':categoria,
                     "historial": [
                         f"Clasificación con contexto: {categoria}",
@@ -90,9 +90,9 @@ class HelpDeskGraph:
                     ]
                 }
             
-            except Exception as e:
-                categoria = 'automatico' if confianza >= 0.60 else 'escalado'
-                return {
-                    'categoria': categoria,
-                    'historial':[f'Error en la clasificación usando confianza {confianza}']
-                }
+        except Exception as e:
+            categoria = 'automatico' if confianza >= 0.60 else 'escalado'
+            return {
+                'categoria': categoria,
+                'historial':[f'Error en la clasificación usando confianza {confianza}']
+            }    
