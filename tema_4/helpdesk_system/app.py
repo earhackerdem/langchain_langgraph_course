@@ -1,7 +1,7 @@
 import streamlit as st
 import uuid
-from tema_4.helpdesk_system.graph import crear_helpdesk, HelpdeskState
-from tema_4.helpdesk_system.setup_rag import DocumentProcessor
+from graph import crear_helpdesk, HelpdeskState
+from setup_rag import DocumentProcessor
 from datetime import datetime
 import os
 

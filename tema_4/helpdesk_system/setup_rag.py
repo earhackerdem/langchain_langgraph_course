@@ -7,7 +7,7 @@ from langchain_openai import OpenAIEmbeddings
 from langchain_classic.text_splitter import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
 
-from tema_4.helpdesk_system.config import * 
+from config import * 
 
 class DocumentProcessor:
     """Procesador de documentos para el sistema RAG."""
